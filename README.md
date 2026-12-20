@@ -33,3 +33,11 @@ Changes are saved automatically to `%LOCALAPPDATA%\AioGl\settings.ini` on Window
 ## Scope
 
 There is no game detection, launching, importing, database, downloading or external integration. All collection and history views are visual placeholders.
+
+## UI direction
+
+Library remains an empty state. Future game cards should reserve space for a prominent Play action, an options menu, and compact metadata such as playtime. These controls have no functionality in v0.3.0.
+
+Downloads is reserved for active transfers, with name, progress, speed and status. No download history is stored. Activity remains minimal until its purpose is defined.
+
+Run `cargo test --locked` to check palette text contrast.

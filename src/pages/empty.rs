@@ -34,17 +34,17 @@ pub fn show(ui: &mut egui::Ui, page: Page, p: Palette) {
         Page::Library => (
             "Your library",
             "Your library is empty",
-            "Your game collection will appear here when library features become available.",
+            "Your games will appear here when your library is available.",
         ),
         Page::Downloads => (
             "Downloads",
-            "No downloads yet",
-            "Download tasks will appear here when download management becomes available.",
+            "No active downloads",
+            "Active downloads will show their name, progress, speed and status here.",
         ),
         Page::Activity => (
             "Activity",
             "No activity yet",
-            "Your launcher history will appear here as activity becomes available.",
+            "Activity will appear here when available.",
         ),
         _ => return,
     };

@@ -80,3 +80,35 @@ pub fn apply(ctx: &egui::Context, theme: crate::settings::Theme, animations: boo
     style.animation_time = if animations { 0.16 } else { 0.0 };
     ctx.set_style(style);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::Theme;
+
+    fn luminance(c: Color32) -> f32 {
+        let linear = |v: u8| {
+            let s = v as f32 / 255.0;
+            if s <= 0.04045 {
+                s / 12.92
+            } else {
+                ((s + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(c.r()) + 0.7152 * linear(c.g()) + 0.0722 * linear(c.b())
+    }
+
+    #[test]
+    fn text_contrast_on_surfaces() {
+        for theme in [Theme::Light, Theme::Dark] {
+            let p = palette(theme);
+            for background in [p.bg, p.side, p.panel, p.hover, p.selected] {
+                for foreground in [p.text, p.muted, p.accent_text] {
+                    let a = luminance(background);
+                    let b = luminance(foreground);
+                    assert!((a.max(b) + 0.05) / (a.min(b) + 0.05) >= 4.5);
+                }
+            }
+        }
+    }
+}

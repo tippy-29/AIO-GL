@@ -123,9 +123,11 @@ pub fn sidebar(
     ui.add_space(12.);
     for page in Page::ALL {
         if page == Page::Settings {
-            ui.add_space(14.);
+            let row_height = if compact { 39. } else { 47. };
+            let footer_height = row_height * 2. + 42.;
+            ui.add_space((ui.max_rect().bottom() - ui.cursor().top() - footer_height).max(8.));
             ui.separator();
-            ui.add_space(12.);
+            ui.add_space(4.);
         }
         let h = if compact { 36. } else { 44. };
         let (r, response) =
@@ -171,5 +173,13 @@ pub fn sidebar(
             *current = page;
         }
         ui.add_space(3.);
+        if page == Page::About {
+            ui.add_space(4.);
+            ui.label(
+                egui::RichText::new(concat!("   v", env!("CARGO_PKG_VERSION")))
+                    .size(12.)
+                    .color(palette.muted),
+            );
+        }
     }
 }

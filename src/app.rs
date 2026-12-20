@@ -62,15 +62,6 @@ impl eframe::App for Launcher {
             )
             .show(ctx, |ui| {
                 navigation::sidebar(ui, &mut self.page, &p, self.settings.compact);
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-                    ui.add_space(18.);
-                    ui.label(
-                        RichText::new(concat!("   v", env!("CARGO_PKG_VERSION")))
-                            .size(12.)
-                            .color(p.muted),
-                    );
-                    ui.separator();
-                });
             });
         egui::CentralPanel::default()
             .frame(
