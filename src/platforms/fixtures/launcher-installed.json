@@ -1,0 +1,12 @@
+{
+  "InstallationList": [
+    {
+      "InstallLocation": "C:\\Epic Games\\Fortnite",
+      "AppName": "Fortnite",
+      "ArtifactId": "Fortnite",
+      "NamespaceId": "fn",
+      "ItemId": "example",
+      "AppVersion": "1.0"
+    }
+  ]
+}

@@ -71,12 +71,20 @@ pub fn apply(ctx: &egui::Context, theme: crate::settings::Theme, animations: boo
     v.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, p.accent);
     v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, p.border);
 
+    for widget in [
+        &mut v.widgets.inactive,
+        &mut v.widgets.hovered,
+        &mut v.widgets.active,
+    ] {
+        widget.corner_radius = egui::CornerRadius::same(8);
+    }
     v.widgets.active.bg_fill = p.accent;
     v.widgets.hovered.bg_fill = p.hover;
     v.widgets.inactive.bg_fill = p.panel;
     let mut style = (*ctx.style()).clone();
     style.visuals = v;
     style.spacing.item_spacing = egui::vec2(10., 10.);
+    style.spacing.button_padding = egui::vec2(12., 7.);
     style.animation_time = if animations { 0.16 } else { 0.0 };
     ctx.set_style(style);
 }

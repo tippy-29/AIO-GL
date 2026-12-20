@@ -1,43 +1,43 @@
-﻿# AIO GL
+# AIO GL
 
-A lightweight native desktop foundation for All In One Game Launcher. Phase 0 provides navigation, empty states and local preferences. Library, Downloads and Activity contain placeholders only.
+AIO GL is a lightweight native desktop game library built with Rust, egui and eframe. Library discovery and launcher handoffs are implemented. Downloads and Activity remain placeholders. Development is in the final polish stage.
 
-## Build
+## Build and run
 
-Install a stable Rust toolchain with [rustup](https://rustup.rs/). On Windows, install Visual Studio Build Tools with the Desktop development with C++ workload and Windows SDK. Run the following commands from the project directory.
+Install stable Rust with [rustup](https://rustup.rs/). Windows builds require the Visual Studio C++ Build Tools and Windows SDK. Linux builds require a C toolchain and the native windowing/OpenGL development libraries needed by eframe. Bundled SQLite is used for Lutris metadata.
 
 ~~~text
 cargo run --locked
+cargo check --locked
+cargo test --locked
 cargo build --release --locked
 ~~~
 
-The release executable is `target/release/aio-gl.exe` on Windows. The debug executable is `target/debug/aio-gl.exe`.
+The executable is under target/debug or target/release. Open the Library to search, sort, group and categorize games. Use Add game for a custom executable and Rescan to refresh discovery. The card menu provides details and category management.
 
-## Dependencies
+## Platform support
 
-The only direct dependency is eframe 0.31, with its egui re-export, default fonts and the OpenGL glow renderer. X11 and Wayland support are enabled for Linux builds. Cargo.lock records the resolved dependency versions. Settings use Rust's standard library and a small key-value file.
+- Steam reads local library manifests on Windows and Linux. Play and supported Install requests use Steam URI handlers.
+- Epic on Windows reads launcher indexes and local .egstore manifests in standard game folders. It uses Epic's documented installation-path URI. Custom folders without launcher indexes may be missed.
+- GOG reads Windows registry records and hands off to Galaxy in its standard location.
+- Heroic reads local installed-game records in conventional Windows and Linux locations and uses the heroic URI handler.
+- Lutris reads native or Flatpak Linux database metadata and delegates launches to the corresponding client.
+- Custom games use a selected executable and optional arguments, one per line.
+
+Launchers must be installed and configured separately. An accepted handoff does not confirm that a game started. Epic installation, account synchronization and downloads are not implemented. Missing metadata, nonstandard paths and inaccessible drives can limit discovery. Cross-source matching is conservative and duplicates can remain.
+
+## Local data
+
+Library records and categories are stored under AioGl in Local AppData on Windows or XDG_DATA_HOME (default ~/.local/share) on Linux. Settings use Local AppData on Windows or XDG_CONFIG_HOME (default ~/.config) on Linux. Group state is stored with categories. Existing records are retained when sources disappear. Unsupported library cache versions are protected from replacement.
 
 ## Structure
 
-- `src/main.rs` initializes the native window.
-- `src/app.rs` owns application state and the main layout.
-- `src/navigation.rs` defines pages, sidebar navigation and vector icons.
-- `src/pages/` contains the empty states, settings and About views.
-- `src/settings.rs` loads and saves preferences.
-- `src/theme.rs` defines the dark and light palettes and egui styling.
+- src/app.rs and src/main.rs manage the native window and application state.
+- src/pages/ and src/navigation.rs implement the interface.
+- src/discovery/ contains the shared model, reconciliation, cache and scan controller.
+- src/platforms/ contains independent adapters and launcher handoffs.
+- src/categories.rs, src/settings.rs and src/theme.rs manage preferences and appearance.
 
-## Preferences
+## Verification status
 
-Changes are saved automatically to `%LOCALAPPDATA%\AioGl\settings.ini` on Windows. On Linux, the app uses `$XDG_CONFIG_HOME/AioGl/settings.ini` when that variable is set. Dark mode is the default. Settings control theme, sidebar density, animations, startup page restoration and exit confirmation.
-
-## Scope
-
-There is no game detection, launching, importing, database, downloading or external integration. All collection and history views are visual placeholders.
-
-## UI direction
-
-Library remains an empty state. Future game cards should reserve space for a prominent Play action, an options menu, and compact metadata such as playtime. These controls have no functionality in v0.3.0.
-
-Downloads is reserved for active transfers, with name, progress, speed and status. No download history is stored. Activity remains minimal until its purpose is defined.
-
-Run `cargo test --locked` to check palette text contrast.
+Windows compilation and automated tests have been run during development. Linux compilation, runtime behavior and real launcher handoffs require validation on Linux, including Nobara. Automated tests use synthetic metadata and do not establish that external launchers successfully start games.

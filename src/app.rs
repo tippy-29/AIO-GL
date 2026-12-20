@@ -8,6 +8,9 @@ use eframe::egui::{self, RichText};
 
 pub struct Launcher {
     settings: Settings,
+    discovery: crate::discovery::controller::Controller,
+    library_view: crate::pages::library::LibraryView,
+    handoff: crate::steam_handoff::Handoff,
     page: Page,
     applied: Option<Settings>,
     confirm_close: bool,
@@ -29,6 +32,9 @@ impl Launcher {
         theme::apply(&cc.egui_ctx, settings.theme, settings.animations);
         Self {
             settings,
+            discovery: crate::discovery::controller::Controller::new(&cc.egui_ctx),
+            library_view: crate::pages::library::LibraryView::load(),
+            handoff: Default::default(),
             page,
             applied: None,
             confirm_close: false,
@@ -40,6 +46,9 @@ impl Launcher {
 
 impl eframe::App for Launcher {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.discovery.poll();
+        self.handoff.poll(ctx);
+        self.library_view.running = self.handoff.running().cloned().collect();
         if ctx.input(|i| i.viewport().close_requested())
             && self.settings.confirm_exit
             && !self.closing
@@ -75,7 +84,46 @@ impl eframe::App for Launcher {
                     .show(ui, |ui| {
                         ui.add_space(8.);
                         match self.page {
-                            Page::Library | Page::Downloads | Page::Activity => {
+                            Page::Library => {
+                                if pages::library::show(
+                                    ui,
+                                    &self.discovery.library,
+                                    self.discovery.scanning(),
+                                    &self.discovery.status,
+                                    p,
+                                    &mut self.library_view,
+                                ) {
+                                    self.discovery.start(ctx);
+                                }
+                                if std::mem::take(&mut self.library_view.custom_submit) {
+                                    match self.discovery.add_custom(
+                                        &self.library_view.custom_name,
+                                        &self.library_view.custom_path,
+                                        &self.library_view.custom_args,
+                                        self.library_view.custom_cover.path.as_deref(),
+                                    ) {
+                                        Ok(()) => {
+                                            self.library_view.custom_open = false;
+                                            self.library_view.custom_name.clear();
+                                            self.library_view.custom_path.clear();
+                                            self.library_view.custom_args.clear();
+                                            self.library_view.custom_cover.clear();
+                                            self.library_view.custom_error = None;
+                                        }
+                                        Err(e) => self.library_view.custom_error = Some(e),
+                                    }
+                                }
+                                if let Some(id) = self.library_view.pending.take() {
+                                    let mut effective = self.discovery.library.clone();
+                                    self.library_view.overrides.apply(&mut effective);
+                                    let request = crate::platforms::request_for(&effective, &id);
+                                    self.handoff.start(id, request, ctx);
+                                }
+                                if let Some(message) = &self.handoff.message {
+                                    ui.label(RichText::new(message).color(p.muted));
+                                }
+                            }
+                            Page::Downloads | Page::Activity => {
                                 pages::empty::show(ui, self.page, p)
                             }
                             Page::Settings => pages::settings_page::show(ui, &mut self.settings, p),
@@ -89,6 +137,22 @@ impl eframe::App for Launcher {
                         }
                     });
             });
+        if let Some(id) = self.library_view.quit_confirm.clone() {
+            let modal = egui::Modal::new(egui::Id::new("quit-game-confirm")).show(ctx, |ui| {
+                ui.heading("Quit game?");
+                ui.label("This forcibly closes the directly launched game. Unsaved progress may be lost.");
+                ui.horizontal(|ui| {
+                    if ui.button("Cancel").clicked() { self.library_view.quit_confirm = None; }
+                    if ui.button("Quit game").clicked() {
+                        self.handoff.quit(&id);
+                        self.library_view.quit_confirm = None;
+                    }
+                });
+            });
+            if modal.should_close() {
+                self.library_view.quit_confirm = None;
+            }
+        }
         if self.confirm_close {
             egui::Window::new("Close AIO GL?")
                 .collapsible(false)

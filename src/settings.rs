@@ -31,11 +31,15 @@ impl Default for Settings {
 
 impl Settings {
     fn path() -> Option<PathBuf> {
-        std::env::var_os("LOCALAPPDATA")
-            .or_else(|| std::env::var_os("XDG_CONFIG_HOME"))
-            .map(|p| PathBuf::from(p).join("AioGl").join("settings.ini"))
+        #[cfg(windows)]
+        let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        #[cfg(not(windows))]
+        let base = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+        base.map(|p| p.join("AioGl").join("settings.ini"))
     }
-
     pub fn load() -> Self {
         let mut settings = Self::default();
         let Some(contents) = Self::path().and_then(|p| fs::read_to_string(p).ok()) else {
