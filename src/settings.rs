@@ -58,7 +58,7 @@ impl Settings {
                 "compact" => settings.compact = value == "true",
                 "animations" => settings.animations = value == "true",
                 "remember_page" => settings.remember_page = value == "true",
-                "last_page" => settings.last_page = value.parse::<usize>().unwrap_or(0).min(4),
+                "last_page" => settings.last_page = value.parse::<usize>().unwrap_or(0),
                 _ => {}
             }
         }

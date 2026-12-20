@@ -33,12 +33,12 @@ pub fn palette(theme: crate::settings::Theme) -> Palette {
             bg: rgb(244, 246, 251),
             side: rgb(235, 238, 246),
             panel: rgb(255, 255, 255),
-            border: rgb(207, 213, 226),
+            border: rgb(171, 180, 199),
             text: rgb(32, 37, 53),
-            muted: rgb(91, 101, 121),
+            muted: rgb(73, 83, 104),
             accent: rgb(91, 73, 205),
             accent_text: rgb(77, 57, 180),
-            selected: rgb(219, 214, 249),
+            selected: rgb(211, 203, 248),
             hover: rgb(223, 228, 239),
         },
     }
@@ -52,9 +52,25 @@ pub fn apply(ctx: &egui::Context, theme: crate::settings::Theme, animations: boo
     };
     v.panel_fill = p.bg;
     v.window_fill = p.panel;
-    v.override_text_color = Some(p.text);
+    v.override_text_color = None;
     v.selection.bg_fill = p.selected;
     v.selection.stroke = egui::Stroke::new(1.0_f32, p.accent_text);
+    v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, p.text);
+    v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0_f32, p.text);
+    v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0_f32, p.text);
+    v.widgets.active.fg_stroke = egui::Stroke::new(
+        1.0_f32,
+        if theme == crate::settings::Theme::Light {
+            Color32::WHITE
+        } else {
+            p.text
+        },
+    );
+    v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, p.border);
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, p.accent);
+    v.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, p.accent);
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, p.border);
+
     v.widgets.active.bg_fill = p.accent;
     v.widgets.hovered.bg_fill = p.hover;
     v.widgets.inactive.bg_fill = p.panel;

@@ -19,7 +19,10 @@ impl Launcher {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let settings = Settings::load();
         let page = if settings.remember_page {
-            Page::ALL[settings.last_page.min(4)]
+            Page::ALL
+                .get(settings.last_page)
+                .copied()
+                .unwrap_or(Page::Library)
         } else {
             Page::Library
         };
@@ -44,7 +47,9 @@ impl eframe::App for Launcher {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.confirm_close = true;
         }
-        if self.applied.as_ref() != Some(&self.settings) {
+        if self.applied.as_ref().map(|s| (s.theme, s.animations))
+            != Some((self.settings.theme, self.settings.animations))
+        {
             theme::apply(ctx, self.settings.theme, self.settings.animations);
         }
         let p = theme::palette(self.settings.theme);
@@ -60,7 +65,7 @@ impl eframe::App for Launcher {
                 ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                     ui.add_space(18.);
                     ui.label(
-                        RichText::new("   v0.1.0  ·  Phase 0")
+                        RichText::new(concat!("   v", env!("CARGO_PKG_VERSION")))
                             .size(12.)
                             .color(p.muted),
                     );
@@ -77,14 +82,7 @@ impl eframe::App for Launcher {
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.label(RichText::new("AIO GL").size(12.).strong().color(p.muted));
-                            ui.label(RichText::new("/").color(p.muted));
-                            ui.label(RichText::new(self.page.label()).size(12.).color(p.text));
-                        });
-                        ui.add_space(9.);
-                        ui.separator();
-                        ui.add_space(23.);
+                        ui.add_space(8.);
                         match self.page {
                             Page::Library | Page::Downloads | Page::Activity => {
                                 pages::empty::show(ui, self.page, p)

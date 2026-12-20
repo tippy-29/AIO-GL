@@ -5,13 +5,6 @@ use crate::{
 use eframe::egui::{self, RichText};
 
 fn heading(ui: &mut egui::Ui, p: Palette, title: &str, subtitle: &str) {
-    ui.label(
-        RichText::new("PREFERENCES")
-            .size(11.)
-            .strong()
-            .color(p.accent_text),
-    );
-    ui.add_space(7.);
     ui.label(RichText::new(title).size(34.).strong().color(p.text));
     ui.add_space(4.);
     ui.label(RichText::new(subtitle).size(16.).color(p.muted));

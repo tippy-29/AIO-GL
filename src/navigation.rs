@@ -120,13 +120,6 @@ pub fn sidebar(
         });
     });
     ui.add_space(39.);
-    ui.add_space(2.);
-    ui.label(
-        egui::RichText::new("   WORKSPACE")
-            .size(10.)
-            .strong()
-            .color(palette.muted),
-    );
     ui.add_space(12.);
     for page in Page::ALL {
         if page == Page::Settings {

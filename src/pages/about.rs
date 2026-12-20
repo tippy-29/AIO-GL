@@ -1,13 +1,6 @@
 use crate::theme::Palette;
 use eframe::egui::{self, RichText};
 pub fn show(ui: &mut egui::Ui, p: Palette) {
-    ui.label(
-        RichText::new("PROJECT")
-            .size(11.)
-            .strong()
-            .color(p.accent_text),
-    );
-    ui.add_space(7.);
     ui.label(RichText::new("About").size(34.).strong().color(p.text));
     ui.add_space(24.);
     egui::Frame::new().fill(p.panel).stroke(egui::Stroke::new(1.0_f32,p.border))
